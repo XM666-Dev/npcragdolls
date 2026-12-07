@@ -1,11 +1,11 @@
 package com.xm666.npcragdolls.mixin;
 
+import com.raiiiden.ragdollified.MobModelHelper;
 import com.raiiiden.ragdollified.client.ClientModelSnapshots;
 import com.raiiiden.ragdollified.client.EntityRenderCaptureHandler;
 import com.xm666.npcragdolls.handler.ModelHandler;
-import net.minecraft.client.Minecraft;
+import com.xm666.npcragdolls.handler.NpcTintCache;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -13,10 +13,22 @@ import net.minecraft.world.entity.LivingEntity;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = EntityRenderCaptureHandler.class, remap = false)
 public abstract class EntityRenderCaptureHandlerMixin {
+    @Inject(method = "captureRenderState(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/Object;Lcom/raiiiden/ragdollified/MobModelHelper$ModelType;Z)V",
+            at = @At("HEAD"))
+    private static void npcragdolls$captureNpcTint(LivingEntity entity, Object renderer,
+                                                   MobModelHelper.ModelType modelType, boolean atDeath,
+                                                   CallbackInfo ci) {
+        if (entity instanceof EntityNPCInterface npc) {
+            NpcTintCache.capture(npc);
+        }
+    }
+
     @Redirect(
             method = "captureRenderState(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/Object;Lcom/raiiiden/ragdollified/MobModelHelper$ModelType;Z)V",
             at = @At(
@@ -46,15 +58,8 @@ public abstract class EntityRenderCaptureHandlerMixin {
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"))
-    private static <T extends LivingEntity> ResourceLocation npcragdolls$getDisplayedTexture(
+    private static <T extends LivingEntity> ResourceLocation npcragdolls$getNpcTexture(
             LivingEntityRenderer<T, ?> renderer, Entity entity) {
-        Entity displayedEntity = ModelHandler.getDisplayedEntity(entity);
-        if (displayedEntity != entity) {
-            EntityRenderer<?> displayedRenderer = Minecraft.getInstance()
-                    .getEntityRenderDispatcher()
-                    .getRenderer(displayedEntity);
-            return ((EntityRenderer<Entity>) displayedRenderer).getTextureLocation(displayedEntity);
-        }
         return renderer.getTextureLocation((T) entity);
     }
 }

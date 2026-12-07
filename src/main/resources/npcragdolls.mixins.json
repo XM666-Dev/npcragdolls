@@ -5,6 +5,9 @@
   "client": [
     "ClientMobModelHelperMixin",
     "ClientRagdollManagerMixin",
+    "SpawnDataMixin",
+    "ClientRagdollMixin",
+    "ClientRagdollRendererMixin",
     "RagdollSpawnPacketMixin",
     "ClientMobPoseCaptureMixin",
     "EntityRenderCaptureHandlerMixin",

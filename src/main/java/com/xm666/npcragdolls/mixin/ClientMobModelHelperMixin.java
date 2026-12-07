@@ -20,8 +20,6 @@ public abstract class ClientMobModelHelperMixin {
     private static EntityRenderer<?> npcragdolls$getActualNpcRenderer(
             EntityRenderDispatcher dispatcher, Entity entity) {
         Entity displayedEntity = ModelHandler.getDisplayedEntity(entity);
-        EntityRenderer<?> renderer = dispatcher.getRenderer(displayedEntity);
-        ModelHandler.cacheDisplayedTexture(entity, displayedEntity, renderer);
-        return renderer;
+        return dispatcher.getRenderer(displayedEntity);
     }
 }
