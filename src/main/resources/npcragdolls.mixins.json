@@ -1,22 +1,12 @@
 {
-  "required": true,
-  "package": "com.xm666.npcragdolls.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": [
-    "ClientMobModelHelperMixin",
-    "ClientRagdollManagerMixin",
-    "SpawnDataMixin",
-    "ClientRagdollMixin",
-    "ClientRagdollRendererMixin",
-    "RagdollSpawnPacketMixin",
-    "ClientMobPoseCaptureMixin",
-    "EntityRenderCaptureHandlerMixin",
-    "MobPoseCaptureHandlerMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  },
-  "overwrites": {
-    "requireAnnotations": true
-  }
+    "required": true,
+    "package": "com.xm666.npcragdolls.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "client": [ "ClientMobModelHelperMixin", "ClientMobPoseCaptureMixin", "ClientRagdollManagerMixin", "ClientRagdollMixin", "ClientRagdollRendererMixin", "EntityRenderCaptureHandlerMixin", "MobPoseCaptureHandlerMixin", "RagdollSpawnPacketMixin", "SpawnDataMixin" ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "overwrites": {
+        "requireAnnotations": true
+    }
 }

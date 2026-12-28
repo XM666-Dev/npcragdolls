@@ -80,6 +80,7 @@ configurations {
 
 dependencies {
     implementation "curse.maven:ragdollified-1417732:9437499"
+    implementation "curse.maven:zarith-1720181:10047901"
     implementation "curse.maven:customnpcs-unofficial-1052708:7411561"
 }
 

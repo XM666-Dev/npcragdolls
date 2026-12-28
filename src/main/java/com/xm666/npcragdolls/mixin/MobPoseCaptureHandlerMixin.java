@@ -1,5 +1,7 @@
 package com.xm666.npcragdolls.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import com.raiiiden.ragdollified.client.ClientEvents;
 import com.raiiiden.ragdollified.client.MobPoseCaptureHandler;
 import com.xm666.npcragdolls.handler.ModelHandler;
 import net.minecraft.client.model.EntityModel;
@@ -16,7 +18,8 @@ public abstract class MobPoseCaptureHandlerMixin {
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getModel()Lnet/minecraft/client/model/EntityModel;"))
-    private static EntityModel<?> npcragdolls$getDisplayedModel(LivingEntityRenderer<?, ?> renderer) {
-        return ModelHandler.resolveDisplayedModel(renderer);
+    private static EntityModel<?> npcragdolls$getDisplayedModel(LivingEntityRenderer<?, ?> renderer,
+                                                                @Local(argsOnly = true) ClientEvents.LivingRender event) {
+        return ModelHandler.resolveDisplayedModel(event.getEntity(), renderer);
     }
 }

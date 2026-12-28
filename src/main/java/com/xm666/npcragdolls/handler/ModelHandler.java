@@ -2,10 +2,10 @@ package com.xm666.npcragdolls.handler;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import noppes.npcs.client.renderer.RenderCustomNpc;
 import noppes.npcs.entity.EntityCustomNpc;
@@ -13,30 +13,60 @@ import noppes.npcs.entity.EntityNPCInterface;
 
 public class ModelHandler {
     public static String ragdollMobType(int entityId, String originalType) {
+        LivingEntity displayed = findAlternateEntity(entityId);
+        return displayed == null ? originalType : BuiltInRegistries.ENTITY_TYPE
+                .getResourceKey(displayed.getType())
+                .map(key -> key.location().toString())
+                .orElse(originalType);
+    }
+
+    public static boolean ragdollIsBaby(int entityId, boolean originalIsBaby) {
+        LivingEntity displayed = findAlternateEntity(entityId);
+        return displayed == null ? originalIsBaby : displayed.isBaby();
+    }
+
+    private static LivingEntity findAlternateEntity(int entityId) {
         var level = Minecraft.getInstance().level;
-        if (level != null && level.getEntity(entityId) instanceof EntityCustomNpc npc
-                && getDisplayedEntity(npc).getType() == EntityType.PIG) {
-            return "minecraft:pig";
+        if (level != null && level.getEntity(entityId) instanceof EntityCustomNpc npc) {
+            LivingEntity displayed = getDisplayedEntity(npc);
+            return displayed == npc ? null : displayed;
         }
-        return originalType;
+        return null;
     }
 
-    public static Entity getDisplayedEntity(Entity entity) {
-        if (!(entity instanceof EntityNPCInterface npc) || !(npc instanceof EntityCustomNpc customNpc)) {
-            return entity;
-        }
-
-        LivingEntity displayedEntity = customNpc.modelData.getEntity(npc);
-        return displayedEntity != null && displayedEntity != entity ? displayedEntity : entity;
-    }
-
-    public static EntityModel<?> resolveDisplayedModel(LivingEntityRenderer<?, ?> renderer) {
-        if (renderer instanceof RenderCustomNpc<?, ?> npcRenderer) {
-            Model displayedModel = npcRenderer.otherModel;
-            if (displayedModel instanceof EntityModel<?> entityModel) {
-                return entityModel;
+    public static LivingEntity getDisplayedEntity(LivingEntity entity) {
+        if (entity instanceof EntityCustomNpc npc) {
+            LivingEntity displayed = npc.modelData.getEntity(npc);
+            if (displayed != null && !(displayed instanceof EntityNPCInterface)) {
+                return displayed;
             }
         }
+        return entity;
+    }
+
+    public static EntityModel<?> resolveDisplayedModel(LivingEntity entity, LivingEntityRenderer<?, ?> renderer) {
+        if (renderer instanceof RenderCustomNpc<?, ?> npcRenderer) {
+            LivingEntity displayed = getDisplayedEntity(entity);
+            if (displayed == entity) {
+                return npcRenderer.npcmodel;
+            }
+            if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(displayed)
+                    instanceof LivingEntityRenderer<?, ?> displayedRenderer) {
+                return displayedRenderer.getModel();
+            }
+            return null;
+        }
         return renderer.getModel();
+    }
+
+    public static boolean usesDisplayedRenderer(LivingEntity entity) {
+        return entity instanceof EntityCustomNpc npc && npc.modelData.simpleRender && getDisplayedEntity(npc) != npc;
+    }
+
+    public static ResourceLocation displayedTexture(LivingEntity entity) {
+        LivingEntity displayed = getDisplayedEntity(entity);
+        EntityRenderer<? super LivingEntity> renderer = Minecraft.getInstance().getEntityRenderDispatcher()
+                .getRenderer(displayed);
+        return renderer == null ? null : renderer.getTextureLocation(displayed);
     }
 }

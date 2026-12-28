@@ -1,6 +1,7 @@
 package com.xm666.npcragdolls.mixin;
 
 import com.raiiiden.ragdollified.client.ClientRagdoll;
+import com.xm666.npcragdolls.handler.ModelHandler;
 import com.xm666.npcragdolls.handler.NpcRagdollTint;
 import com.xm666.npcragdolls.handler.NpcTintCache;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,9 @@ public abstract class SpawnDataMixin implements NpcRagdollTint {
         var level = Minecraft.getInstance().level;
         if (level != null) {
             if (level.getEntity(originalEntityId) instanceof EntityNPCInterface npc) {
-                npcragdolls$tint = npc.display.getTint();
+                if (!ModelHandler.usesDisplayedRenderer(npc)) {
+                    npcragdolls$tint = npc.display.getTint();
+                }
             } else {
                 npcragdolls$tint = NpcTintCache.get(level, originalEntityId);
             }

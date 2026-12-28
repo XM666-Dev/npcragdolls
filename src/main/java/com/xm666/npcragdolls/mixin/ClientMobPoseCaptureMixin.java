@@ -3,8 +3,8 @@ package com.xm666.npcragdolls.mixin;
 import com.raiiiden.ragdollified.MobModelHelper;
 import com.raiiiden.ragdollified.MobPoseCapture;
 import com.raiiiden.ragdollified.client.ClientMobPoseCapture;
+import com.xm666.npcragdolls.handler.ModelHandler;
 import net.minecraft.world.entity.LivingEntity;
-import noppes.npcs.entity.EntityCustomNpc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,12 +17,8 @@ public abstract class ClientMobPoseCaptureMixin {
             LivingEntity entity,
             MobModelHelper.ModelType modelType,
             CallbackInfoReturnable<Boolean> cir) {
-        if (!(entity instanceof EntityCustomNpc npc)) {
-            return;
-        }
-
-        LivingEntity displayedEntity = npc.modelData.getEntity(npc);
-        if (displayedEntity == null || displayedEntity == entity) {
+        LivingEntity displayedEntity = ModelHandler.getDisplayedEntity(entity);
+        if (displayedEntity == entity) {
             return;
         }
 

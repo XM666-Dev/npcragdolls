@@ -13,7 +13,7 @@ public final class NpcTintCache {
     public static void capture(EntityNPCInterface npc) {
         if (npc.level() instanceof ClientLevel level) {
             TINTS.computeIfAbsent(level, ignored -> new HashMap<>())
-                    .put(npc.getId(), npc.display.getTint());
+                    .put(npc.getId(), ModelHandler.usesDisplayedRenderer(npc) ? 0xFFFFFF : npc.display.getTint());
         }
     }
 
