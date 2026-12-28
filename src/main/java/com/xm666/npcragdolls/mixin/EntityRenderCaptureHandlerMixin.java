@@ -8,7 +8,7 @@ import com.raiiiden.ragdollified.client.ClientEvents;
 import com.raiiiden.ragdollified.client.ClientModelSnapshots;
 import com.raiiiden.ragdollified.client.EntityRenderCaptureHandler;
 import com.xm666.npcragdolls.handler.ModelHandler;
-import com.xm666.npcragdolls.handler.NpcTintCache;
+import com.xm666.npcragdolls.handler.NpcRenderCache;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -26,11 +26,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class EntityRenderCaptureHandlerMixin {
     @Inject(method = "captureRenderState(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/Object;Lcom/raiiiden/ragdollified/MobModelHelper$ModelType;Z)V",
             at = @At("HEAD"))
-    private static void npcragdolls$captureNpcTint(LivingEntity entity, Object renderer,
-                                                   MobModelHelper.ModelType modelType, boolean atDeath,
-                                                   CallbackInfo ci) {
+    private static void npcragdolls$captureNpcAppearance(LivingEntity entity, Object renderer,
+                                                         MobModelHelper.ModelType modelType, boolean atDeath,
+                                                         CallbackInfo ci) {
         if (entity instanceof EntityNPCInterface npc) {
-            NpcTintCache.capture(npc);
+            NpcRenderCache.capture(npc);
         }
     }
 
