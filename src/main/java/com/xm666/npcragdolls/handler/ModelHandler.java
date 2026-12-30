@@ -3,7 +3,6 @@ package com.xm666.npcragdolls.handler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,27 +70,25 @@ public class ModelHandler {
         if (tint == 0xFFFFFF || !(npc instanceof EntityCustomNpc customNpc)) {
             return tint;
         }
+        var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        if (!(dispatcher.getRenderer(npc) instanceof RenderCustomNpc<?, ?>)) {
+            return tint;
+        }
+
         LivingEntity displayed = getDisplayedEntity(customNpc);
         if (displayed != npc && customNpc.modelData.simpleRender) {
             return 0xFFFFFF;
         }
 
-        if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(displayed)
-                instanceof LivingEntityRenderer<?, ?> renderer) {
-            EntityModel<?> model = renderer instanceof RenderCustomNpc<?, ?> npcRenderer
-                    ? npcRenderer.npcmodel : renderer.getModel();
-            int shaderColor = FastColor.ARGB32.opaque(tint);
-            int vertexColor = switch (model) {
-                // The CustomNPCs model mixin writes tint in ARGB for the base mesh and ageable layers.
-                case AgeableListModel<?> ageable -> shaderColor;
-                // The alternate-model adapter passes an ABGR color to hierarchical models.
-                case HierarchicalModel<?> hierarchical when displayed != npc ->
-                        FastColor.ABGR32.fromArgb32(shaderColor);
-                case null, default -> 0xFFFFFFFF;
-            };
-            return FastColor.ARGB32.multiply(shaderColor, vertexColor) & 0xFFFFFF;
+        int shaderColor = FastColor.ARGB32.opaque(tint);
+        int vertexColor = shaderColor;
+        if (displayed != npc && dispatcher.getRenderer(displayed) instanceof LivingEntityRenderer<?, ?> renderer
+                && !(renderer.getModel() instanceof AgeableListModel<?>)) {
+            // RenderCustomNpc's alternate-model adapter emits ABGR. The CustomNPCs mixin on
+            // AgeableListModel replaces that argument with ARGB, as on the default humanoid.
+            vertexColor = FastColor.ABGR32.fromArgb32(shaderColor);
         }
-        return tint;
+        return FastColor.ARGB32.multiply(shaderColor, vertexColor) & 0xFFFFFF;
     }
 
     public static ResourceLocation displayedTexture(LivingEntity entity) {
