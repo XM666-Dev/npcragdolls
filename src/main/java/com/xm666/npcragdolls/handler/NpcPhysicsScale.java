@@ -2,7 +2,7 @@ package com.xm666.npcragdolls.handler;
 
 import javax.vecmath.Vector3f;
 
-public record NpcPhysicsScale(float factor, Vector3f origin) {
+public record NpcPhysicsScale(float factor, Vector3f origin, NpcPartTransforms parts) {
     private static final ThreadLocal<NpcPhysicsScale> ACTIVE = new ThreadLocal<>();
 
     public static NpcPhysicsScale current() {

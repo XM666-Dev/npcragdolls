@@ -5,14 +5,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.raiiiden.ragdollified.RagdollPart;
 import com.raiiiden.ragdollified.RagdollTransform;
 import com.raiiiden.ragdollified.client.ClientDetachedLimb;
 import com.raiiiden.ragdollified.client.ClientRagdoll;
 import com.raiiiden.ragdollified.client.ClientRagdollRenderer;
-import com.xm666.npcragdolls.handler.NpcRagdollScale;
-import com.xm666.npcragdolls.handler.NpcRagdollTint;
-import com.xm666.npcragdolls.handler.TintedVertexConsumer;
+import com.xm666.npcragdolls.handler.*;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,6 +32,12 @@ public abstract class ClientRagdollRendererMixin {
     private static MultiBufferSource npcragdolls$tintMobLimbBuffers(MultiBufferSource buffers, ClientDetachedLimb limb) {
         ClientRagdoll source = limb.getSourceRagdoll();
         return source == null ? buffers : npcragdolls$tintBuffers(buffers, source);
+    }
+
+    @ModifyVariable(method = "renderMobLimb", at = @At("HEAD"), argsOnly = true)
+    private static RagdollTransform npcragdolls$scaleMobLimbPart(RagdollTransform transform, ClientDetachedLimb limb) {
+        ClientRagdoll source = limb.getSourceRagdoll();
+        return source == null ? transform : npcragdolls$withPartScale(transform, (NpcRagdollScale) source);
     }
 
     @Unique
@@ -63,7 +69,7 @@ public abstract class ClientRagdollRendererMixin {
             target = "Lcom/raiiiden/ragdollified/client/ClientRagdoll;getSmoothedTransform(Lcom/raiiiden/ragdollified/RagdollPart;)Lcom/raiiiden/ragdollified/RagdollTransform;"), require = 6)
     private static RagdollTransform npcragdolls$adjustPartOffset(RagdollTransform transform,
                                                                  @Local(argsOnly = true) ClientRagdoll ragdoll) {
-        return npcragdolls$meshSpace(transform, ragdoll);
+        return npcragdolls$withPartScale(npcragdolls$meshSpace(transform, ragdoll), (NpcRagdollScale) ragdoll);
     }
 
     @ModifyExpressionValue(method = "bodyTransform", at = @At(value = "INVOKE",
@@ -71,6 +77,40 @@ public abstract class ClientRagdollRendererMixin {
     private static RagdollTransform npcragdolls$adjustExtraPartOffset(RagdollTransform transform,
                                                                       @Local(argsOnly = true) ClientRagdoll ragdoll) {
         return npcragdolls$meshSpace(transform, ragdoll);
+    }
+
+    @WrapOperation(method = {
+            "renderHumanoidPartPhysics(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/model/geom/ModelPart;Lcom/raiiiden/ragdollified/RagdollTransform;Lcom/raiiiden/ragdollified/RagdollTransform;ILcom/raiiiden/ragdollified/RagdollPart;Lcom/raiiiden/ragdollified/client/ClientRagdollRenderer$HumanoidScale;)V",
+            "renderHumanoidPartPhysicsTinted(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/model/geom/ModelPart;Lcom/raiiiden/ragdollified/RagdollTransform;Lcom/raiiiden/ragdollified/RagdollTransform;ILcom/raiiiden/ragdollified/RagdollPart;FFFFLcom/raiiiden/ragdollified/client/ClientRagdollRenderer$HumanoidScale;)V",
+            "renderBloodPart"
+    },
+            remap = true, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
+            require = 3)
+    private static void npcragdolls$renderScaledPart(ModelPart modelPart, PoseStack stack, VertexConsumer vertices,
+                                                     int light, int overlay, int color, Operation<Void> original,
+                                                     @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
+        if (!(transform instanceof NpcScaledPart scaled)) {
+            original.call(modelPart, stack, vertices, light, overlay, color);
+            return;
+        }
+        stack.pushPose();
+        try {
+            scaled.part.scaleMesh(stack);
+            original.call(modelPart, stack, vertices, light, overlay, color);
+        } finally {
+            stack.popPose();
+        }
+    }
+
+    @Unique
+    private static RagdollTransform npcragdolls$withPartScale(RagdollTransform transform, NpcRagdollScale scale) {
+        var parts = scale.npcragdolls$getPartTransforms();
+        if (transform == null || parts == NpcPartTransforms.DEFAULT) {
+            return transform;
+        }
+        var part = parts.forPart(RagdollPart.byIndex(transform.partId));
+        return part.hasScale() ? new NpcScaledPart(transform, part) : transform;
     }
 
     @Unique

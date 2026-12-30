@@ -1,6 +1,7 @@
 package com.xm666.npcragdolls.handler;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -71,18 +72,23 @@ public class ModelHandler {
             return tint;
         }
         LivingEntity displayed = getDisplayedEntity(customNpc);
-        if (displayed == npc) {
-            return tint;
-        }
-        if (customNpc.modelData.simpleRender) {
+        if (displayed != npc && customNpc.modelData.simpleRender) {
             return 0xFFFFFF;
         }
 
         if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(displayed)
-                instanceof LivingEntityRenderer<?, ?> renderer && renderer.getModel() instanceof HierarchicalModel<?>) {
-            // CustomNPCs passes ABGR to these models and also sets the shader tint in RGB.
+                instanceof LivingEntityRenderer<?, ?> renderer) {
+            EntityModel<?> model = renderer instanceof RenderCustomNpc<?, ?> npcRenderer
+                    ? npcRenderer.npcmodel : renderer.getModel();
             int shaderColor = FastColor.ARGB32.opaque(tint);
-            int vertexColor = FastColor.ABGR32.fromArgb32(shaderColor);
+            int vertexColor = switch (model) {
+                // The CustomNPCs model mixin writes tint in ARGB for the base mesh and ageable layers.
+                case AgeableListModel<?> ageable -> shaderColor;
+                // The alternate-model adapter passes an ABGR color to hierarchical models.
+                case HierarchicalModel<?> hierarchical when displayed != npc ->
+                        FastColor.ABGR32.fromArgb32(shaderColor);
+                case null, default -> 0xFFFFFFFF;
+            };
             return FastColor.ARGB32.multiply(shaderColor, vertexColor) & 0xFFFFFF;
         }
         return tint;

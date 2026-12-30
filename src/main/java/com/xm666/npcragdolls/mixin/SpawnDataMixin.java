@@ -1,6 +1,7 @@
 package com.xm666.npcragdolls.mixin;
 
 import com.raiiiden.ragdollified.client.ClientRagdoll;
+import com.xm666.npcragdolls.handler.NpcPartTransforms;
 import com.xm666.npcragdolls.handler.NpcRagdollScale;
 import com.xm666.npcragdolls.handler.NpcRagdollTint;
 import com.xm666.npcragdolls.handler.NpcRenderCache;
@@ -25,6 +26,9 @@ public abstract class SpawnDataMixin implements NpcRagdollTint, NpcRagdollScale 
     @Unique
     private float npcragdolls$modelScale = 1.0F;
 
+    @Unique
+    private NpcPartTransforms npcragdolls$partTransforms = NpcPartTransforms.DEFAULT;
+
     @Inject(method = "<init>*", at = @At("TAIL"))
     private void npcragdolls$captureNpcAppearance(CallbackInfo ci) {
         var level = Minecraft.getInstance().level;
@@ -32,6 +36,7 @@ public abstract class SpawnDataMixin implements NpcRagdollTint, NpcRagdollScale 
             var appearance = NpcRenderCache.get(level, originalEntityId);
             npcragdolls$tint = appearance.tint();
             npcragdolls$modelScale = appearance.scale();
+            npcragdolls$partTransforms = appearance.parts();
         }
     }
 
@@ -43,5 +48,10 @@ public abstract class SpawnDataMixin implements NpcRagdollTint, NpcRagdollScale 
     @Override
     public float npcragdolls$getModelScale() {
         return npcragdolls$modelScale;
+    }
+
+    @Override
+    public NpcPartTransforms npcragdolls$getPartTransforms() {
+        return npcragdolls$partTransforms;
     }
 }

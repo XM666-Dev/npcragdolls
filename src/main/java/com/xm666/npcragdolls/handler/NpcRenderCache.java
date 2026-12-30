@@ -1,6 +1,7 @@
 package com.xm666.npcragdolls.handler;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import java.util.HashMap;
@@ -10,13 +11,15 @@ import java.util.WeakHashMap;
 public final class NpcRenderCache {
     private static final Map<ClientLevel, Map<Integer, Appearance>> APPEARANCES = new WeakHashMap<>();
 
-    public record Appearance(int tint, float scale) {
-        private static final Appearance DEFAULT = new Appearance(0xFFFFFF, 1.0F);
+    public record Appearance(int tint, float scale, NpcPartTransforms parts) {
+        private static final Appearance DEFAULT = new Appearance(0xFFFFFF, 1.0F, NpcPartTransforms.DEFAULT);
 
         public static Appearance of(EntityNPCInterface npc) {
             int tint = ModelHandler.ragdollTint(npc);
             int modelSize = npc.display.getSize();
-            return new Appearance(tint, modelSize > 0 ? modelSize / 5.0F : 1.0F);
+            NpcPartTransforms parts = npc instanceof EntityCustomNpc customNpc && !customNpc.modelData.hasEntity()
+                    ? NpcPartTransforms.capture(customNpc.modelData) : NpcPartTransforms.DEFAULT;
+            return new Appearance(tint, modelSize > 0 ? modelSize / 5.0F : 1.0F, parts);
         }
     }
 
