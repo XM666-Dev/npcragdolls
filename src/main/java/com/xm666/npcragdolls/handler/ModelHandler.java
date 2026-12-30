@@ -2,10 +2,12 @@ package com.xm666.npcragdolls.handler;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 import noppes.npcs.client.renderer.RenderCustomNpc;
 import noppes.npcs.entity.EntityCustomNpc;
@@ -63,10 +65,33 @@ public class ModelHandler {
         return entity instanceof EntityCustomNpc npc && npc.modelData.simpleRender && getDisplayedEntity(npc) != npc;
     }
 
+    public static int ragdollTint(EntityNPCInterface npc) {
+        int tint = npc.display.getTint() & 0xFFFFFF;
+        if (tint == 0xFFFFFF || !(npc instanceof EntityCustomNpc customNpc)) {
+            return tint;
+        }
+        LivingEntity displayed = getDisplayedEntity(customNpc);
+        if (displayed == npc) {
+            return tint;
+        }
+        if (customNpc.modelData.simpleRender) {
+            return 0xFFFFFF;
+        }
+
+        if (Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(displayed)
+                instanceof LivingEntityRenderer<?, ?> renderer && renderer.getModel() instanceof HierarchicalModel<?>) {
+            // CustomNPCs passes ABGR to these models and also sets the shader tint in RGB.
+            int shaderColor = FastColor.ARGB32.opaque(tint);
+            int vertexColor = FastColor.ABGR32.fromArgb32(shaderColor);
+            return FastColor.ARGB32.multiply(shaderColor, vertexColor) & 0xFFFFFF;
+        }
+        return tint;
+    }
+
     public static ResourceLocation displayedTexture(LivingEntity entity) {
         LivingEntity displayed = getDisplayedEntity(entity);
         EntityRenderer<? super LivingEntity> renderer = Minecraft.getInstance().getEntityRenderDispatcher()
                 .getRenderer(displayed);
-        return renderer == null ? null : renderer.getTextureLocation(displayed);
+        return renderer.getTextureLocation(displayed);
     }
 }

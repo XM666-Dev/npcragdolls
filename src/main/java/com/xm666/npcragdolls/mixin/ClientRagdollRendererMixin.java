@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.raiiiden.ragdollified.RagdollPart;
 import com.raiiiden.ragdollified.RagdollTransform;
 import com.raiiiden.ragdollified.client.ClientDetachedLimb;
@@ -14,20 +13,31 @@ import com.raiiiden.ragdollified.client.ClientRagdollRenderer;
 import com.xm666.npcragdolls.handler.NpcRagdollScale;
 import com.xm666.npcragdolls.handler.NpcRagdollTint;
 import com.xm666.npcragdolls.handler.TintedVertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import javax.vecmath.Vector3f;
 
 @Mixin(value = ClientRagdollRenderer.class, remap = false)
 public abstract class ClientRagdollRendererMixin {
-    @ModifyArg(method = "renderMobRagdoll", index = 6, at = @At(value = "INVOKE",
-            target = "Lcom/raiiiden/ragdollified/client/ClientRagdollRenderer;renderMobModel"))
-    private static VertexConsumer npcragdolls$applyNpcTint(VertexConsumer vc, @Local(argsOnly = true) ClientRagdoll ragdoll) {
+    @ModifyVariable(method = "renderMobRagdoll", at = @At("HEAD"), argsOnly = true)
+    private static MultiBufferSource npcragdolls$tintMobBuffers(MultiBufferSource buffers, ClientRagdoll ragdoll) {
+        return npcragdolls$tintBuffers(buffers, ragdoll);
+    }
+
+    @ModifyVariable(method = "renderMobLimb", at = @At("HEAD"), argsOnly = true)
+    private static MultiBufferSource npcragdolls$tintMobLimbBuffers(MultiBufferSource buffers, ClientDetachedLimb limb) {
+        ClientRagdoll source = limb.getSourceRagdoll();
+        return source == null ? buffers : npcragdolls$tintBuffers(buffers, source);
+    }
+
+    @Unique
+    private static MultiBufferSource npcragdolls$tintBuffers(MultiBufferSource buffers, ClientRagdoll ragdoll) {
         int tint = ((NpcRagdollTint) ragdoll).npcragdolls$getTint();
-        return tint == 0xFFFFFF ? vc : new TintedVertexConsumer(vc, tint);
+        return tint == 0xFFFFFF ? buffers : type -> new TintedVertexConsumer(buffers.getBuffer(type), tint);
     }
 
     @WrapOperation(method = "renderMobRagdoll", remap = true, at = @At(value = "INVOKE",

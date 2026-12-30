@@ -14,7 +14,7 @@ public final class NpcRenderCache {
         private static final Appearance DEFAULT = new Appearance(0xFFFFFF, 1.0F);
 
         public static Appearance of(EntityNPCInterface npc) {
-            int tint = ModelHandler.usesDisplayedRenderer(npc) ? 0xFFFFFF : npc.display.getTint();
+            int tint = ModelHandler.ragdollTint(npc);
             int modelSize = npc.display.getSize();
             return new Appearance(tint, modelSize > 0 ? modelSize / 5.0F : 1.0F);
         }
