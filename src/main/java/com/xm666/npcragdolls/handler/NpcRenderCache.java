@@ -16,7 +16,7 @@ public final class NpcRenderCache {
 
         public static Appearance of(EntityNPCInterface npc) {
             int tint = ModelHandler.ragdollTint(npc);
-            int modelSize = npc.display.getSize();
+            float modelSize = npc.display.getSize();
             NpcPartTransforms parts = npc instanceof EntityCustomNpc customNpc && !customNpc.modelData.hasEntity()
                     ? NpcPartTransforms.capture(customNpc.modelData) : NpcPartTransforms.DEFAULT;
             return new Appearance(tint, modelSize > 0 ? modelSize / 5.0F : 1.0F, parts);

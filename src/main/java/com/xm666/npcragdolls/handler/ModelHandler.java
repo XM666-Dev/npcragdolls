@@ -1,13 +1,11 @@
 package com.xm666.npcragdolls.handler;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 import noppes.npcs.client.renderer.RenderCustomNpc;
 import noppes.npcs.entity.EntityCustomNpc;
@@ -80,15 +78,7 @@ public class ModelHandler {
             return 0xFFFFFF;
         }
 
-        int shaderColor = FastColor.ARGB32.opaque(tint);
-        int vertexColor = shaderColor;
-        if (displayed != npc && dispatcher.getRenderer(displayed) instanceof LivingEntityRenderer<?, ?> renderer
-                && !(renderer.getModel() instanceof AgeableListModel<?>)) {
-            // RenderCustomNpc's alternate-model adapter emits ABGR. The CustomNPCs mixin on
-            // AgeableListModel replaces that argument with ARGB, as on the default humanoid.
-            vertexColor = FastColor.ABGR32.fromArgb32(shaderColor);
-        }
-        return FastColor.ARGB32.multiply(shaderColor, vertexColor) & 0xFFFFFF;
+        return tint;
     }
 
     public static ResourceLocation displayedTexture(LivingEntity entity) {

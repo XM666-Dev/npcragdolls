@@ -16,49 +16,53 @@ public final class TintedVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer addVertex(float x, float y, float z) {
-        delegate.addVertex(x, y, z);
+    public VertexConsumer vertex(double x, double y, double z) {
+        delegate.vertex(x, y, z);
         return this;
     }
 
     @Override
-    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-        delegate.setColor(red * this.red / 255, green * this.green / 255, blue * this.blue / 255, alpha);
+    public VertexConsumer color(int red, int green, int blue, int alpha) {
+        delegate.color(red * this.red / 255, green * this.green / 255, blue * this.blue / 255, alpha);
         return this;
     }
 
     @Override
-    public VertexConsumer setUv(float u, float v) {
-        delegate.setUv(u, v);
+    public VertexConsumer uv(float u, float v) {
+        delegate.uv(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer setUv1(int u, int v) {
-        delegate.setUv1(u, v);
+    public VertexConsumer overlayCoords(int u, int v) {
+        delegate.overlayCoords(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer setUv2(int u, int v) {
-        delegate.setUv2(u, v);
+    public VertexConsumer uv2(int u, int v) {
+        delegate.uv2(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer setNormal(float x, float y, float z) {
-        delegate.setNormal(x, y, z);
+    public VertexConsumer normal(float x, float y, float z) {
+        delegate.normal(x, y, z);
         return this;
     }
 
     @Override
-    public void addVertex(float x, float y, float z, int color, float u, float v,
-                          int overlay, int light, float normalX, float normalY, float normalZ) {
-        int alpha = (color >>> 24) & 0xFF;
-        int tintedRed = ((color >>> 16) & 0xFF) * red / 255;
-        int tintedGreen = ((color >>> 8) & 0xFF) * green / 255;
-        int tintedBlue = (color & 0xFF) * blue / 255;
-        delegate.addVertex(x, y, z, (alpha << 24) | (tintedRed << 16) | (tintedGreen << 8) | tintedBlue,
-                u, v, overlay, light, normalX, normalY, normalZ);
+    public void endVertex() {
+        delegate.endVertex();
+    }
+
+    @Override
+    public void defaultColor(int red, int green, int blue, int alpha) {
+        delegate.defaultColor(red * this.red / 255, green * this.green / 255, blue * this.blue / 255, alpha);
+    }
+
+    @Override
+    public void unsetDefaultColor() {
+        delegate.unsetDefaultColor();
     }
 }

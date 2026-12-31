@@ -79,25 +79,36 @@ public abstract class ClientRagdollRendererMixin {
         return npcragdolls$meshSpace(transform, ragdoll);
     }
 
-    @WrapOperation(method = {
-            "renderHumanoidPartPhysics(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/model/geom/ModelPart;Lcom/raiiiden/ragdollified/RagdollTransform;Lcom/raiiiden/ragdollified/RagdollTransform;ILcom/raiiiden/ragdollified/RagdollPart;Lcom/raiiiden/ragdollified/client/ClientRagdollRenderer$HumanoidScale;)V",
-            "renderHumanoidPartPhysicsTinted(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/model/geom/ModelPart;Lcom/raiiiden/ragdollified/RagdollTransform;Lcom/raiiiden/ragdollified/RagdollTransform;ILcom/raiiiden/ragdollified/RagdollPart;FFFFLcom/raiiiden/ragdollified/client/ClientRagdollRenderer$HumanoidScale;)V",
-            "renderBloodPart"
-    },
-            remap = true, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
-            require = 3)
-    private static void npcragdolls$renderScaledPart(ModelPart modelPart, PoseStack stack, VertexConsumer vertices,
-                                                     int light, int overlay, int color, Operation<Void> original,
-                                                     @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
+    @WrapOperation(method = "renderHumanoidPartPhysics", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V",
+            remap = true))
+    private static void npcragdolls$renderScaledPart(ModelPart part, PoseStack stack, VertexConsumer vertices,
+                                                    int light, int overlay, Operation<Void> original,
+                                                    @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
+        npcragdolls$scalePart(stack, transform, () -> original.call(part, stack, vertices, light, overlay));
+    }
+
+    @WrapOperation(method = {"renderHumanoidPartPhysicsTinted", "renderBloodPart"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V",
+            remap = true), require = 2)
+    private static void npcragdolls$renderScaledTintedPart(ModelPart part, PoseStack stack, VertexConsumer vertices,
+                                                          int light, int overlay, float red, float green, float blue,
+                                                          float alpha, Operation<Void> original,
+                                                          @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
+        npcragdolls$scalePart(stack, transform,
+                () -> original.call(part, stack, vertices, light, overlay, red, green, blue, alpha));
+    }
+
+    @Unique
+    private static void npcragdolls$scalePart(PoseStack stack, RagdollTransform transform, Runnable render) {
         if (!(transform instanceof NpcScaledPart scaled)) {
-            original.call(modelPart, stack, vertices, light, overlay, color);
+            render.run();
             return;
         }
         stack.pushPose();
         try {
             scaled.part.scaleMesh(stack);
-            original.call(modelPart, stack, vertices, light, overlay, color);
+            render.run();
         } finally {
             stack.popPose();
         }
