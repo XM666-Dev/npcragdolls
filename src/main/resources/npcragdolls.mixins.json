@@ -1,18 +1,17 @@
 {
   "required": true,
+  "minVersion": "0.8.5",
   "package": "com.xm666.npcragdolls.mixin",
   "compatibilityLevel": "JAVA_17",
-"refmap": "npcragdolls.refmap.json",
+  "refmap": "npcragdolls.refmap.json",
   "client": [
     "ClientMobModelHelperMixin",
     "ClientMobPoseCaptureMixin",
-    "ClientRagdollManagerMixin",
     "ClientRagdollMixin",
     "ClientRagdollRendererMixin",
     "EntityRenderCaptureHandlerMixin",
     "MobPoseCaptureHandlerMixin",
     "RagdollBodyFactoryMixin",
-    "RagdollSpawnPacketMixin",
     "SpawnDataMixin"
   ],
   "injectors": {

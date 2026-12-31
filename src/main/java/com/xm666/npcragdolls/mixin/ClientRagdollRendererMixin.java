@@ -83,8 +83,8 @@ public abstract class ClientRagdollRendererMixin {
             target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V",
             remap = true))
     private static void npcragdolls$renderScaledPart(ModelPart part, PoseStack stack, VertexConsumer vertices,
-                                                    int light, int overlay, Operation<Void> original,
-                                                    @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
+                                                     int light, int overlay, Operation<Void> original,
+                                                     @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
         npcragdolls$scalePart(stack, transform, () -> original.call(part, stack, vertices, light, overlay));
     }
 
@@ -92,9 +92,9 @@ public abstract class ClientRagdollRendererMixin {
             target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V",
             remap = true), require = 2)
     private static void npcragdolls$renderScaledTintedPart(ModelPart part, PoseStack stack, VertexConsumer vertices,
-                                                          int light, int overlay, float red, float green, float blue,
-                                                          float alpha, Operation<Void> original,
-                                                          @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
+                                                           int light, int overlay, float red, float green, float blue,
+                                                           float alpha, Operation<Void> original,
+                                                           @Local(argsOnly = true, ordinal = 0) RagdollTransform transform) {
         npcragdolls$scalePart(stack, transform,
                 () -> original.call(part, stack, vertices, light, overlay, red, green, blue, alpha));
     }

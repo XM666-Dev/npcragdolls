@@ -1,15 +1,9 @@
 package com.xm666.npcragdolls.mixin;
 
 import com.raiiiden.ragdollified.client.ClientRagdoll;
-import com.xm666.npcragdolls.handler.NpcPartTransforms;
-import com.xm666.npcragdolls.handler.NpcRagdollScale;
-import com.xm666.npcragdolls.handler.NpcRagdollTint;
-import com.xm666.npcragdolls.handler.NpcRenderCache;
+import com.xm666.npcragdolls.handler.*;
 import net.minecraft.client.Minecraft;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,6 +13,16 @@ public abstract class SpawnDataMixin implements NpcRagdollTint, NpcRagdollScale 
     @Shadow
     @Final
     public int originalEntityId;
+
+    @Shadow
+    @Final
+    @Mutable
+    public String mobType;
+
+    @Shadow
+    @Final
+    @Mutable
+    public boolean isBaby;
 
     @Unique
     private int npcragdolls$tint = 0xFFFFFF;
@@ -31,6 +35,9 @@ public abstract class SpawnDataMixin implements NpcRagdollTint, NpcRagdollScale 
 
     @Inject(method = "<init>*", at = @At("TAIL"))
     private void npcragdolls$captureNpcAppearance(CallbackInfo ci) {
+        mobType = ModelHandler.ragdollMobType(originalEntityId, mobType);
+        isBaby = ModelHandler.ragdollIsBaby(originalEntityId, isBaby);
+
         var level = Minecraft.getInstance().level;
         if (level != null) {
             var appearance = NpcRenderCache.get(level, originalEntityId);

@@ -7,17 +7,12 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.raiiiden.ragdollified.MobPoseCapture;
 import com.raiiiden.ragdollified.RagdollBodyFactory;
 import com.raiiiden.ragdollified.RagdollPart;
-import com.raiiiden.ragdollified.physics.PhysTransform;
-import com.raiiiden.ragdollified.physics.PhysicsBody;
-import com.raiiiden.ragdollified.physics.PhysicsShape;
-import com.raiiiden.ragdollified.physics.PhysicsWorld;
+import com.raiiiden.ragdollified.physics.*;
 import com.xm666.npcragdolls.handler.NpcPartTransforms;
 import com.xm666.npcragdolls.handler.NpcPhysicsScale;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 import javax.vecmath.Quat4f;
 import javax.vecmath.Vector3f;
@@ -111,23 +106,22 @@ public abstract class RagdollBodyFactoryMixin {
         }
     }
 
-    @ModifyArgs(method = "joint(Lcom/raiiiden/ragdollified/physics/PhysicsWorld;Lcom/raiiiden/ragdollified/physics/PhysicsBody;Lcom/raiiiden/ragdollified/physics/PhysicsBody;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;ZZ)Lcom/raiiiden/ragdollified/physics/PhysicsConstraint;",
+    @WrapOperation(method = "joint(Lcom/raiiiden/ragdollified/physics/PhysicsWorld;Lcom/raiiiden/ragdollified/physics/PhysicsBody;Lcom/raiiiden/ragdollified/physics/PhysicsBody;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;ZZ)Lcom/raiiiden/ragdollified/physics/PhysicsConstraint;",
             at = @At(value = "INVOKE",
                     target = "Lcom/raiiiden/ragdollified/physics/PhysicsWorld;createSixDofConstraint(Lcom/raiiiden/ragdollified/physics/PhysicsBody;Lcom/raiiiden/ragdollified/physics/PhysicsBody;Lcom/raiiiden/ragdollified/physics/PhysTransform;Lcom/raiiiden/ragdollified/physics/PhysTransform;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;Ljavax/vecmath/Vector3f;)Lcom/raiiiden/ragdollified/physics/PhysicsConstraint;"))
-    private static void npcragdolls$scaleJoint(Args args) {
+    private static PhysicsConstraint npcragdolls$scaleJoint(
+            PhysicsWorld world, PhysicsBody bodyA, PhysicsBody bodyB, PhysTransform frameA, PhysTransform frameB,
+            Vector3f lower, Vector3f upper, Vector3f angularLower, Vector3f angularUpper,
+            Operation<PhysicsConstraint> original) {
         var scale = NpcPhysicsScale.current();
-        if (scale == null || scale.factor() == 1.0F) {
-            return;
+        if (scale != null && scale.factor() != 1.0F) {
+            frameA.origin.scale(scale.factor());
+            frameB.origin.scale(scale.factor());
+            lower = new Vector3f(lower);
+            upper = new Vector3f(upper);
+            lower.scale(scale.factor());
+            upper.scale(scale.factor());
         }
-        PhysTransform frameA = args.get(2);
-        PhysTransform frameB = args.get(3);
-        frameA.origin.scale(scale.factor());
-        frameB.origin.scale(scale.factor());
-        for (int limit = 4; limit <= 5; limit++) {
-            Vector3f original = args.get(limit);
-            var scaled = new Vector3f(original);
-            scaled.scale(scale.factor());
-            args.set(limit, scaled);
-        }
+        return original.call(world, bodyA, bodyB, frameA, frameB, lower, upper, angularLower, angularUpper);
     }
 }
